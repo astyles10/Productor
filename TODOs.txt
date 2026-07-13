@@ -1,0 +1,9 @@
+1. Take ownership of this small project, 100% AI generated & no idea how it works.
+ - Written on Javascript/React. (Limited React understanding)
+ - Built with Vite (no idea, only familiar with webpack)
+2. Daily tasks not showing in the list of tasks
+3. Add notification at the start of the day when there are tasks to be completed including dailies
+4. Make the small indicator dot in the calender bigger (or scale with number of tasks) show 1 dot per task with color match to priority
+Additionally maybe display the title of the task in the calendar
+5. The podomoro timer is bottom right corner of main page - move/copy this to a separate page
+6. Add a time option to the tasks, so notifications can be provided at a certain time before the deadline

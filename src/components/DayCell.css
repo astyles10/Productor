@@ -1,0 +1,195 @@
+.day-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 10px;
+  gap: 5px;
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+  min-width: 0;
+}
+
+.day-cell:hover {
+  background: var(--color-surface-2);
+  border-color: var(--color-border);
+}
+
+.day-cell.today .day-number {
+  background: var(--color-accent);
+  color: #fff;
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 10px var(--color-accent-glow);
+}
+
+.day-cell.selected {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-glow);
+}
+
+.day-cell.selected .day-number {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.day-cell.today.selected .day-number {
+  color: #fff;
+}
+
+.day-cell.out-of-month {
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+.day-number {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text);
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--transition);
+}
+
+.dot-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot--pending  { background: var(--color-accent); }
+.dot--done     { background: var(--color-success); }
+.dot--partial  { background: var(--color-warn); }
+
+.dot-count {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--color-text-faint);
+  line-height: 1;
+}
+
+/* ---- Habit checkboxes ---- */
+.habit-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  justify-content: center;
+  padding: 0 2px;
+}
+
+.habit-box-wrap {
+  position: relative;
+}
+
+.habit-box {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1.5px solid #14d2b4;
+  background: transparent;
+  cursor: pointer;
+  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+  padding: 0;
+  display: block;
+  flex-shrink: 0;
+}
+
+.habit-box:hover {
+  background: rgba(20, 210, 180, 0.25);
+  transform: scale(1.2);
+}
+
+.habit-box--done {
+  background: #14d2b4;
+  box-shadow: 0 0 5px rgba(20, 210, 180, 0.6);
+}
+
+.habit-box--done::after {
+  content: '';
+  display: block;
+  width: 4px;
+  height: 2.5px;
+  border-left: 1.5px solid #fff;
+  border-bottom: 1.5px solid #fff;
+  transform: rotate(-45deg) translate(1px, -0.5px);
+  margin: 2px auto 0;
+}
+
+/* Tooltip */
+.habit-tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--color-surface);
+  border: 1px solid rgba(20, 210, 180, 0.3);
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+  width: max-content;
+  max-width: 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 120ms ease, visibility 120ms ease;
+  z-index: 50;
+  box-shadow: var(--shadow-md);
+}
+
+/* Arrow */
+.habit-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--color-surface);
+}
+
+.habit-box-wrap:hover .habit-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+.habit-tooltip-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1.3;
+}
+
+.habit-tooltip-desc {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  line-height: 1.3;
+}
+
+.habit-tooltip-status {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: #14d2b4;
+  margin-top: 2px;
+}

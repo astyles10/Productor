@@ -1,0 +1,160 @@
+.tasklist {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 24px 20px 20px;
+  gap: 16px;
+}
+
+/* ---- Header ---- */
+.tasklist-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tasklist-date {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  color: var(--color-text);
+  line-height: 1.3;
+}
+
+.tasklist-meta {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  margin-top: 3px;
+  font-family: var(--font-mono);
+}
+
+.toggle-done-btn {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  background: transparent;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+  white-space: nowrap;
+}
+
+.toggle-done-btn:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  border-color: var(--color-border-2);
+}
+
+/* ---- Progress bar ---- */
+.tasklist-progress {
+  height: 3px;
+  background: var(--color-border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background: var(--color-success);
+  border-radius: 99px;
+  transition: width 400ms ease;
+  min-width: 0;
+}
+
+/* ---- Items ---- */
+.tasklist-items {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.tasklist-all-done {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px 0;
+  font-size: 13px;
+  color: var(--color-success);
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+/* ---- Add button ---- */
+.add-task-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px;
+  border-radius: var(--radius-md);
+  border: 1.5px dashed var(--color-border-2);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+  flex-shrink: 0;
+}
+
+.add-task-btn:hover {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-glow);
+  color: var(--color-accent);
+}
+
+/* ---- Empty state ---- */
+.tasklist-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 12px;
+  padding: 40px 24px;
+  text-align: center;
+}
+
+.empty-icon {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-2);
+  color: var(--color-text-faint);
+  margin-bottom: 4px;
+}
+
+.empty-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.empty-sub {
+  font-size: 13px;
+  color: var(--color-text-faint);
+  max-width: 220px;
+  line-height: 1.5;
+}
+
+/* No-date wrapper — stacks empty state + timer */
+.tasklist-no-date {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.tasklist-no-date .tasklist-empty-state {
+  flex: 1;
+}
