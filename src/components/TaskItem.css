@@ -130,3 +130,24 @@
   color: var(--color-danger);
   background: rgba(255, 92, 92, 0.1);
 }
+
+/* Habits: teal accent bar + badge */
+.task-item.task-item--habit { border-left: 3px solid var(--color-habit); }
+.task-item--habit.task-item--done .checkbox-ring {
+  background: var(--color-habit);
+  border-color: var(--color-habit);
+}
+.priority-badge--habit { background: var(--color-habit-soft); color: var(--color-habit); }
+
+/* Time + reminder line */
+.task-time {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+.task-reminder { color: var(--color-text-faint); }

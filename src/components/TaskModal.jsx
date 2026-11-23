@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
-import { toDateKey, formatDayHeading } from '../utils/dateUtils';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { toDateKey, formatDayHeading, REMINDER_OPTIONS } from '../utils/dateUtils';
 import './TaskModal.css';
 
 const PRIORITIES = [
@@ -8,7 +8,7 @@ const PRIORITIES = [
   { value: 'high',   label: 'High' },
 ];
 
-const EMPTY_FORM = { title: '', description: '', priority: 'medium', type: 'task' };
+const EMPTY_FORM = { title: '', description: '', priority: 'medium', type: 'task', time: '', reminder: '15' };
 
 export default function TaskModal({ date, onClose, onSubmit }) {
   const [form, setForm]       = useState(EMPTY_FORM);
@@ -21,16 +21,17 @@ export default function TaskModal({ date, onClose, onSubmit }) {
     return () => clearTimeout(t);
   }, []);
 
+  // Play the closing animation, then tell the parent to unmount us
+  const handleClose = useCallback(() => {
+    setClosing(true);
+    setTimeout(onClose, 180);
+  }, [onClose]);
+
   useEffect(() => {
     function onKey(e) { if (e.key === 'Escape') handleClose(); }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
-  function handleClose() {
-    setClosing(true);
-    setTimeout(onClose, 180);
-  }
+  }, [handleClose]);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -51,6 +52,8 @@ export default function TaskModal({ date, onClose, onSubmit }) {
       priority:    form.priority,
       type:        form.type,
       date:        form.type === 'task' ? toDateKey(date) : null,
+      time:        form.type === 'task' ? form.time : '',
+      reminder:    form.type === 'task' && form.time && form.reminder !== '' ? Number(form.reminder) : null,
     });
     handleClose();
   }
@@ -139,6 +142,41 @@ export default function TaskModal({ date, onClose, onSubmit }) {
               maxLength={400}
             />
           </div>
+
+          {/* Time + reminder (tasks only) */}
+          {!isHabit && (
+            <div className="field-row">
+              <div className="field">
+                <label className="field-label" htmlFor="task-time">
+                  Time <span className="field-optional">optional</span>
+                </label>
+                <input
+                  id="task-time"
+                  name="time"
+                  type="time"
+                  className="field-input"
+                  value={form.time}
+                  onChange={handleChange}
+                />
+              </div>
+              <div className="field">
+                <label className="field-label" htmlFor="task-reminder">Reminder</label>
+                <select
+                  id="task-reminder"
+                  name="reminder"
+                  className="field-input field-select"
+                  value={form.time ? form.reminder : ''}
+                  onChange={handleChange}
+                  disabled={!form.time}
+                  title={form.time ? '' : 'Set a time to enable reminders'}
+                >
+                  {REMINDER_OPTIONS.map(o => (
+                    <option key={o.value} value={o.value}>{o.label}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          )}
 
           {/* Priority */}
           <div className="field">

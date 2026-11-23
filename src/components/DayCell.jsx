@@ -1,14 +1,14 @@
-import { isSameMonth, isToday, isSameDay } from '../utils/dateUtils';
-import { toDateKey } from '../utils/dateUtils';
+import { isSameMonth, isToday, toDateKey, formatTime12 } from '../utils/dateUtils';
 import './DayCell.css';
 
-export default function DayCell({ date, currentMonth, isSelected, taskCount, completedCount, habits, onToggleHabit, onClick }) {
-  const inMonth  = isSameMonth(date, currentMonth);
-  const today    = isToday(date);
-  const hasTask  = taskCount > 0;
-  const allDone  = hasTask && completedCount === taskCount;
-  const someDone = hasTask && completedCount > 0 && !allDone;
-  const dateStr  = toDateKey(date);
+const MAX_DOTS   = 8; // beyond this, show "+N"
+const MAX_TITLES = 2; // task titles shown inside the cell
+
+export default function DayCell({ date, currentMonth, isSelected, tasks, habits, onToggleHabit, onClick }) {
+  const inMonth = isSameMonth(date, currentMonth);
+  const today   = isToday(date);
+  const dateStr = toDateKey(date);
+  const hasTask = tasks.length > 0;
 
   const classes = [
     'day-cell',
@@ -18,20 +18,50 @@ export default function DayCell({ date, currentMonth, isSelected, taskCount, com
     hasTask    && 'has-tasks',
   ].filter(Boolean).join(' ');
 
+  const dots      = tasks.slice(0, MAX_DOTS);
+  const extraDots = tasks.length - dots.length;
+  const titles    = tasks.slice(0, MAX_TITLES);
+  const moreTitles = tasks.length - titles.length;
+
+  // The cell is a div with role="button" (not a <button>) because it contains
+  // the habit checkbox buttons, and buttons can't be nested inside buttons.
   return (
-    <button className={classes} onClick={() => onClick(date)} aria-label={date.toDateString()}>
+    <div
+      className={classes}
+      role="button"
+      tabIndex={inMonth ? 0 : -1}
+      onClick={() => onClick(date)}
+      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(date); } }}
+      aria-label={`${date.toDateString()}, ${tasks.length} task${tasks.length !== 1 ? 's' : ''}`}
+    >
       <span className="day-number">{date.getDate()}</span>
 
       {hasTask && (
         <div className="dot-row">
-          {allDone  && <span className="dot dot--done" />}
-          {someDone && <span className="dot dot--partial" />}
-          {!allDone && !someDone && <span className="dot dot--pending" />}
-          {taskCount > 1 && <span className="dot-count">{taskCount}</span>}
+          {dots.map(t => (
+            <span
+              key={t.id}
+              className={`dot dot--${t.priority} ${t.completed ? 'dot--done' : ''}`}
+              title={`${t.title}${t.completed ? ' (done)' : ''}`}
+            />
+          ))}
+          {extraDots > 0 && <span className="dot-count">+{extraDots}</span>}
         </div>
-          )}
+      )}
 
-      {habits && habits.length > 0 && (
+      {hasTask && (
+        <ul className="cell-titles">
+          {titles.map(t => (
+            <li key={t.id} className={`cell-title cell-title--${t.priority} ${t.completed ? 'cell-title--done' : ''}`}>
+              {t.time && <span className="cell-time">{formatTime12(t.time).replace(':00', '').replace(' ', '').toLowerCase()}</span>}
+              {t.title}
+            </li>
+          ))}
+          {moreTitles > 0 && <li className="cell-title cell-title--more">+{moreTitles} more</li>}
+        </ul>
+      )}
+
+      {habits.length > 0 && (
         <div className="habit-boxes" onClick={e => e.stopPropagation()}>
           {habits.map(habit => {
             const done = !!habit.habitCompletions?.[dateStr];
@@ -47,13 +77,13 @@ export default function DayCell({ date, currentMonth, isSelected, taskCount, com
                   {habit.description && (
                     <span className="habit-tooltip-desc">{habit.description}</span>
                   )}
-                  <span className="habit-tooltip-status">{done ? '✓ Done today' : 'Not done yet'}</span>
+                  <span className="habit-tooltip-status">{done ? '✓ Done' : 'Not done yet'}</span>
                 </div>
               </div>
             );
           })}
         </div>
       )}
-    </button>
+    </div>
   );
 }

@@ -23,6 +23,9 @@
   --color-danger:       #ff5c5c;
   --color-warn:         #f5a623;
   --color-warn-soft:    rgba(245, 166, 35, 0.12);
+  --color-habit:        #14d2b4;
+  --color-habit-soft:   rgba(20, 210, 180, 0.15);
+  --color-low:          #8a8aa0;
   --radius-sm:  6px;
   --radius-md:  10px;
   --radius-lg:  16px;

@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { formatDayHeading, toDateKey } from '../utils/dateUtils';
 import TaskItem from './TaskItem';
-import PomodoroTimer from './PomodoroTimer';
 import './TaskList.css';
 
-export default function TaskList({ selectedDate, getTasksForDate, onToggle, onDelete, onAddClick }) {
+export default function TaskList({
+  selectedDate, getTasksForDate, getHabitsForDate,
+  onToggle, onToggleHabit, onDelete, onAddClick,
+}) {
   const [showDone, setShowDone] = useState(true);
 
   if (!selectedDate) {
@@ -22,15 +24,21 @@ export default function TaskList({ selectedDate, getTasksForDate, onToggle, onDe
           <p className="empty-title">No day selected</p>
           <p className="empty-sub">Pick a day on the calendar to see its tasks</p>
         </div>
-        <PomodoroTimer />
       </div>
     );
   }
 
-  const allTasks  = getTasksForDate(toDateKey(selectedDate));
-  const pending   = allTasks.filter(t => !t.completed);
-  const completed = allTasks.filter(t =>  t.completed);
-  const visible   = showDone ? allTasks : pending;
+  const dateStr = toDateKey(selectedDate);
+  const tasks   = getTasksForDate(dateStr);
+  const habits  = getHabitsForDate(dateStr);
+  const isHabitDone = h => !!h.habitCompletions?.[dateStr];
+
+  const total     = tasks.length + habits.length;
+  const doneCount = tasks.filter(t => t.completed).length + habits.filter(isHabitDone).length;
+  const pending   = total - doneCount;
+
+  const visibleTasks  = showDone ? tasks  : tasks.filter(t => !t.completed);
+  const visibleHabits = showDone ? habits : habits.filter(h => !isHabitDone(h));
 
   return (
     <div className="tasklist">
@@ -38,40 +46,54 @@ export default function TaskList({ selectedDate, getTasksForDate, onToggle, onDe
         <div>
           <h3 className="tasklist-date">{formatDayHeading(selectedDate)}</h3>
           <p className="tasklist-meta">
-            {pending.length > 0
-              ? `${pending.length} remaining · ${completed.length} done`
-              : allTasks.length > 0
+            {pending > 0
+              ? `${pending} remaining · ${doneCount} done`
+              : total > 0
                 ? 'All done!'
                 : 'No tasks yet'}
           </p>
         </div>
-        {completed.length > 0 && (
+        {doneCount > 0 && (
           <button className="toggle-done-btn" onClick={() => setShowDone(v => !v)}>
-            {showDone ? 'Hide done' : `Show done (${completed.length})`}
+            {showDone ? 'Hide done' : `Show done (${doneCount})`}
           </button>
         )}
       </div>
 
-      {allTasks.length > 0 && (
+      {total > 0 && (
         <div className="tasklist-progress">
-          <div
-            className="progress-bar"
-            style={{ width: `${allTasks.length ? (completed.length / allTasks.length) * 100 : 0}%` }}
-          />
+          <div className="progress-bar" style={{ width: `${(doneCount / total) * 100}%` }} />
         </div>
       )}
 
       <div className="tasklist-items">
-        {visible.length === 0 && (
+        {total > 0 && pending === 0 && !showDone && (
           <div className="tasklist-all-done">
             <span>✦</span> All tasks complete
           </div>
         )}
-        {visible.map(task => (
+
+        {visibleTasks.length > 0 && habits.length > 0 && (
+          <h4 className="tasklist-section">Tasks</h4>
+        )}
+        {visibleTasks.map(task => (
           <TaskItem
             key={task.id}
             task={task}
             onToggle={onToggle}
+            onDelete={onDelete}
+          />
+        ))}
+
+        {visibleHabits.length > 0 && (
+          <h4 className="tasklist-section tasklist-section--habit">Daily habits</h4>
+        )}
+        {visibleHabits.map(habit => (
+          <TaskItem
+            key={habit.id}
+            task={habit}
+            done={isHabitDone(habit)}
+            onToggle={id => onToggleHabit(id, dateStr)}
             onDelete={onDelete}
           />
         ))}
@@ -83,8 +105,6 @@ export default function TaskList({ selectedDate, getTasksForDate, onToggle, onDe
         </svg>
         Add task
       </button>
-
-      <PomodoroTimer />
     </div>
   );
 }

@@ -4,15 +4,20 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding-top: 10px;
-  gap: 5px;
-  aspect-ratio: 1;
+  padding: 8px 4px 6px;
+  gap: 4px;
+  min-height: 104px;
   border-radius: var(--radius-md);
   border: 1px solid transparent;
   background: transparent;
   cursor: pointer;
   transition: background var(--transition), border-color var(--transition);
   min-width: 0;
+  outline: none;
+}
+
+.day-cell:focus-visible {
+  border-color: var(--color-accent);
 }
 
 .day-cell:hover {
@@ -66,26 +71,70 @@
 
 .dot-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 3px;
+  max-width: 100%;
 }
 
+/* One dot per task, coloured by priority; done tasks become hollow rings */
 .dot {
-  width: 5px;
-  height: 5px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
+  border: 1.5px solid transparent;
 }
 
-.dot--pending  { background: var(--color-accent); }
-.dot--done     { background: var(--color-success); }
-.dot--partial  { background: var(--color-warn); }
+.dot--high   { background: var(--color-danger); border-color: var(--color-danger); }
+.dot--medium { background: var(--color-warn);   border-color: var(--color-warn); }
+.dot--low    { background: var(--color-low);    border-color: var(--color-low); }
+.dot.dot--done { background: transparent; opacity: 0.6; }
 
 .dot-count {
   font-size: 10px;
   font-family: var(--font-mono);
   color: var(--color-text-faint);
   line-height: 1;
+}
+
+/* Task titles inside the cell */
+.cell-titles {
+  list-style: none;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 2px;
+}
+
+.cell-title {
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-left: 4px;
+  border-left: 2px solid var(--color-low);
+  text-align: left;
+}
+.cell-title--high   { border-left-color: var(--color-danger); }
+.cell-title--medium { border-left-color: var(--color-warn); }
+.cell-title--done   { text-decoration: line-through; opacity: 0.5; }
+.cell-title--more   { border-left-color: transparent; color: var(--color-text-faint); font-family: var(--font-mono); }
+
+.cell-time {
+  font-family: var(--font-mono);
+  color: var(--color-text-faint);
+  margin-right: 3px;
+}
+
+/* Small screens: cells too narrow for titles — dots only */
+@media (max-width: 1100px) {
+  .cell-titles { display: none; }
+  .day-cell { min-height: 72px; }
 }
 
 /* ---- Habit checkboxes ---- */

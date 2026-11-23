@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useTimer } from '../hooks/useTimer';
+import { formatDuration } from '../utils/dateUtils';
 import './PomodoroTimer.css';
 
 const PRESET_MINUTES = [5, 10, 15, 20, 25, 30, 45, 60];
@@ -12,17 +12,6 @@ const HOURS = Array.from({ length: 24 }, (_, i) => {
     : `${i - 12}:00 PM`;
   return { value: i, label };
 });
-
-function pad(n) { return String(n).padStart(2, '0'); }
-
-function formatTime(seconds) {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = seconds % 60;
-  return h > 0
-    ? `${pad(h)}:${pad(m)}:${pad(s)}`
-    : `${pad(m)}:${pad(s)}`;
-}
 
 // SVG ring progress indicator
 function RingProgress({ progress, isRunning, secondsLeft }) {
@@ -46,15 +35,16 @@ function RingProgress({ progress, isRunning, secondsLeft }) {
         />
       </svg>
       <div className="ring-label">
-        <span className="ring-time">{formatTime(secondsLeft)}</span>
+        <span className="ring-time">{formatDuration(secondsLeft)}</span>
         <span className="ring-sub">{done ? 'Complete!' : isRunning ? 'Running' : 'Ready'}</span>
       </div>
     </div>
   );
 }
 
-export default function PomodoroTimer() {
-  const timer = useTimer();
+// `timer` comes from useTimer() in App, so the countdown keeps running while
+// you switch between pages.
+export default function PomodoroTimer({ timer, onRequestNotifications }) {
 
   // Input mode: 'preset' | 'manual' | 'hour'
   const [mode, setMode]           = useState('preset');
@@ -74,8 +64,8 @@ export default function PomodoroTimer() {
     }
     setInputErr('');
     timer.set(minutes);
-    // Ask for notification permission on first use
-    if (Notification.permission === 'default') Notification.requestPermission();
+    // Ask for notification permission on first use (must happen in a user action)
+    onRequestNotifications?.();
   }
 
   function handlePresetChange(e) {
